@@ -39,8 +39,12 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
-      height: 100%;
+      min-height: 100%;
     }
 
     body {
@@ -70,11 +74,26 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      transition: opacity 0.7s ease;
+    }
+
+    .hero.dimmed {
+      opacity: 0.45;
+    }
+
+    /* Ambient falling autumn leaves canvas */
+    #leaves-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .introduction {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -216,17 +235,203 @@
       }
     }
 
+    /* Bouncing "About me" scroll indicator */
+    .scroll-cue {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+      animation: fadeToFront 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+    }
+
+    .scroll-cue:hover {
+      color: var(--text-primary);
+    }
+
+    .scroll-arrow {
+      display: block;
+      width: 22px;
+      height: 22px;
+      animation: bounceArrow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(7px);
+      }
+    }
+
+    /* About Me section revealed on scroll */
+    .about-section {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100vh;
+      padding: 120px 32px 140px;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #0e0906 0%,
+        #18100b 55%,
+        #120c08 100%
+      );
+      border-top: 1px solid rgba(247, 243, 237, 0.08);
+    }
+
+    /* Faint formal verification symbols background layer */
+    .fv-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      -webkit-mask-image: radial-gradient(
+        ellipse 90% 85% at 50% 50%,
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(0, 0, 0, 0.95) 60%,
+        rgba(0, 0, 0, 0.35) 100%
+      );
+      mask-image: radial-gradient(
+        ellipse 90% 85% at 50% 50%,
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(0, 0, 0, 0.95) 60%,
+        rgba(0, 0, 0, 0.35) 100%
+      );
+    }
+
+    .fv-item {
+      position: absolute;
+      font-family: "Cambria Math", "STIX Two Math", "Georgia", serif;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.25;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: fvFadeLife var(--dur, 7s) ease-in-out forwards;
+    }
+
+    .fv-rule {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .fv-rule-top {
+      padding: 0 8px 3px;
+      border-bottom: 1px solid currentColor;
+    }
+
+    .fv-rule-bottom {
+      padding: 0 8px;
+    }
+
+    @keyframes fvFadeLife {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) rotate(var(--rot, 0deg)) scale(0.96);
+      }
+      22% {
+        opacity: var(--peak-op, 0.14);
+        transform: translate3d(calc(var(--dx, 8px) * 0.25), 0, 0) rotate(var(--rot, 0deg)) scale(1);
+      }
+      75% {
+        opacity: var(--peak-op, 0.14);
+        transform: translate3d(calc(var(--dx, 8px) * 0.75), calc(var(--dy, -8px) * 0.75), 0) rotate(calc(var(--rot, 0deg) + 1.5deg)) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--dx, 8px), var(--dy, -8px), 0) rotate(calc(var(--rot, 0deg) + 2deg)) scale(1.02);
+      }
+    }
+
+    .about-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .about-inner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .about-heading {
+      font-family: "Quano", "Outfit", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 4vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 28px;
+    }
+
+    .about-copy {
+      font-family: "Quano", "Outfit", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1rem, 1.4vw, 19px);
+      line-height: 1.75;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .about-copy p + p {
+      margin-top: 18px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      #leaves-canvas {
+        display: none;
+      }
+
+      .fv-item {
+        animation: none;
+      }
+
       .headline,
       .subtitle,
-      .actions {
+      .actions,
+      .scroll-cue,
+      .scroll-arrow {
         animation: none;
+      }
+
+      .about-inner {
+        opacity: 1;
+        transform: none;
+        transition: none;
       }
     }
   </style>
 </head>
 <body>
-  <main class="hero">
+  <canvas id="leaves-canvas" aria-hidden="true"></canvas>
+
+  <main id="hero" class="hero">
     <section class="introduction">
       <div class="introduction-copy">
         <h1 class="headline">Shreyas Narayanan Sridhar</h1>
@@ -293,6 +498,346 @@
         </nav>
       </div>
     </section>
+
+    <a href="#about" class="scroll-cue" aria-label="Scroll to About Me">
+      <span>About me</span>
+      <svg
+        class="scroll-arrow"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 5v14M6 13l6 6 6-6"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </a>
   </main>
+
+  <section id="about" class="about-section" aria-labelledby="about-heading">
+    <div id="fv-bg" class="fv-bg" aria-hidden="true"></div>
+    <div class="about-inner" id="about-content">
+      <h2 id="about-heading" class="about-heading">About Me</h2>
+      <div class="about-copy">
+        <p>Hello and welcome!</p>
+        <p>
+          I love building software and verifying that it is correct. I am
+          interested in formal verification and the tools used to make it
+          happen, and am particularly interested in Property Based Testing (PBT).
+        </p>
+        <p>
+          I am currently building tools and contributing to projects that help
+          verify AI generated code, and am always looking to collaborate!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const heroEl = document.getElementById("hero");
+    const aboutSection = document.getElementById("about");
+    const aboutContent = document.getElementById("about-content");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let isSnapping = false;
+
+    function goToAbout() {
+      if (isSnapping || !aboutSection) return;
+      isSnapping = true;
+      heroEl?.classList.add("dimmed");
+      aboutContent?.classList.add("visible");
+      aboutSection.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      setTimeout(() => { isSnapping = false; }, 850);
+    }
+
+    function goToHero() {
+      if (isSnapping || !heroEl) return;
+      isSnapping = true;
+      heroEl.classList.remove("dimmed");
+      heroEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      setTimeout(() => { isSnapping = false; }, 850);
+    }
+
+    // One wheel movement down/up fades smoothly between hero and About Me
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) < 6) return;
+        const heroHeight = heroEl ? heroEl.offsetHeight : window.innerHeight;
+        if (e.deltaY > 0 && window.scrollY < heroHeight * 0.45) {
+          e.preventDefault();
+          goToAbout();
+        } else if (e.deltaY < 0 && window.scrollY > 40 && window.scrollY <= heroHeight + 40) {
+          e.preventDefault();
+          goToHero();
+        }
+      },
+      { passive: false }
+    );
+
+    // One ArrowDown / PageDown / Space jumps down; ArrowUp / PageUp returns to hero
+    window.addEventListener("keydown", (e) => {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const heroHeight = heroEl ? heroEl.offsetHeight : window.innerHeight;
+
+      if (
+        (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") &&
+        window.scrollY < heroHeight * 0.45
+      ) {
+        e.preventDefault();
+        goToAbout();
+      } else if (
+        (e.key === "ArrowUp" || e.key === "PageUp") &&
+        window.scrollY > 40
+      ) {
+        e.preventDefault();
+        goToHero();
+      }
+    });
+
+    // Touch swipe support for mobile
+    let touchStartY = null;
+    window.addEventListener("touchstart", (e) => {
+      touchStartY = e.touches[0]?.clientY ?? null;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      if (touchStartY === null) return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+      const diff = touchStartY - endY;
+      const heroHeight = heroEl ? heroEl.offsetHeight : window.innerHeight;
+      if (diff > 30 && window.scrollY < heroHeight * 0.45) {
+        goToAbout();
+      } else if (diff < -30 && window.scrollY > 40 && window.scrollY <= heroHeight + 40) {
+        goToHero();
+      }
+      touchStartY = null;
+    }, { passive: true });
+
+    // Also trigger fade-in when clicking "About me" arrow or scrolling normally
+    document.querySelector(".scroll-cue")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToAbout();
+    });
+
+    if (aboutContent && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              heroEl?.classList.add("dimmed");
+            } else if (window.scrollY < 40) {
+              heroEl?.classList.remove("dimmed");
+            }
+          }
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(aboutContent);
+    } else if (aboutContent) {
+      aboutContent.classList.add("visible");
+    }
+
+    // Falling autumn leaves animation on canvas
+    const canvas = document.getElementById("leaves-canvas");
+    if (canvas && !reducedMotion) {
+      const ctx = canvas.getContext("2d");
+      const palette = [
+        "#c44d18",
+        "#a3291b",
+        "#d97c24",
+        "#8c3b14",
+        "#e09f3e",
+        "#732215",
+      ];
+
+      let w = 0;
+      let h = 0;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const leafCount = Math.min(28, Math.max(16, Math.floor(window.innerWidth / 55)));
+      const leaves = Array.from({ length: leafCount }, () => createLeaf(true));
+
+      function createLeaf(randomY = false) {
+        return {
+          x: Math.random() * (w || window.innerWidth),
+          y: randomY ? Math.random() * (h || window.innerHeight) : -30 - Math.random() * 60,
+          size: 7 + Math.random() * 9,
+          speedY: 0.65 + Math.random() * 1.15,
+          swayAmp: 0.4 + Math.random() * 0.9,
+          swayFreq: 0.008 + Math.random() * 0.012,
+          phase: Math.random() * Math.PI * 2,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.025,
+          tumble: Math.random() * Math.PI * 2,
+          tumbleSpeed: 0.015 + Math.random() * 0.02,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          opacity: 0.42 + Math.random() * 0.36,
+        };
+      }
+
+      function drawLeaf(l) {
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.angle);
+        ctx.scale(Math.cos(l.tumble), 1);
+        ctx.globalAlpha = l.opacity;
+        ctx.fillStyle = l.color;
+
+        const s = l.size;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s * 0.95, -s * 0.5, s * 0.9, s * 0.55, 0, s);
+        ctx.bezierCurveTo(-s * 0.9, s * 0.55, -s * 0.95, -s * 0.5, 0, -s);
+        ctx.fill();
+
+        // Subtle center stem line
+        ctx.strokeStyle = "rgba(25, 12, 6, 0.35)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.8);
+        ctx.lineTo(0, s * 0.95);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < leaves.length; i++) {
+          const l = leaves[i];
+          l.phase += l.swayFreq;
+          l.x += Math.sin(l.phase) * l.swayAmp;
+          l.y += l.speedY;
+          l.angle += l.spin;
+          l.tumble += l.tumbleSpeed;
+
+          if (l.y > h + 30 || l.x < -40 || l.x > w + 40) {
+            leaves[i] = createLeaf(false);
+          } else {
+            drawLeaf(l);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      tick();
+    }
+
+    // Initially empty; randomly spawn & fade formal verification symbols in the background
+    const fvBg = document.getElementById("fv-bg");
+    if (fvBg && !reducedMotion) {
+      const formulas = [
+        { text: "{P} c {Q}", size: 22 },
+        { rule: ["{P ∧ b} c {P}", "{P} while b do c {P ∧ ¬b}"], size: 15 },
+        { text: "∀x. ∃y. P(x, y)", size: 19 },
+        { rule: ["{P} c₁ {R}   {R} c₂ {Q}", "{P} c₁ ; c₂ {Q}"], size: 14 },
+        { text: "⊢ P → Q", size: 24 },
+        { text: "⊨ φ", size: 28 },
+        { rule: ["Γ ⊢ e₁ : τ₁ → τ₂   Γ ⊢ e₂ : τ₁", "Γ ⊢ e₁ e₂ : τ₂"], size: 13.5 },
+        { text: "□(P → ◇Q)", size: 20 },
+        { text: "¬(P ∧ Q) ⇔ ¬P ∨ ¬Q", size: 16 },
+        { text: "{P[e/x]} x := e {P}", size: 17 },
+        { text: "wp(c, Q)", size: 20 },
+        { text: "Γ ⊢ e : τ", size: 19 },
+        { text: "P ⇒ Q", size: 19 },
+        { text: "⊥", size: 28 },
+        { text: "⊤", size: 28 },
+        { rule: ["P' ⇒ P   {P} c {Q}   Q ⇒ Q'", "{P'} c {Q'}"], size: 13 },
+        { text: "Σ ⊨ S", size: 19 },
+      ];
+
+      let fvTimer = null;
+      const MAX_ACTIVE = 9;
+
+      function pickPosition() {
+        // Gently avoid placing right behind the central About Me text box
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const x = 4 + Math.random() * 82;
+          const y = 6 + Math.random() * 84;
+          const inCenter = x > 26 && x < 68 && y > 30 && y < 68;
+          if (!inCenter) return { x, y };
+        }
+        return { x: Math.random() < 0.5 ? 6 + Math.random() * 14 : 74 + Math.random() * 14, y: 10 + Math.random() * 78 };
+      }
+
+      function spawnSymbol() {
+        if (fvBg.childElementCount >= MAX_ACTIVE) return;
+        const f = formulas[Math.floor(Math.random() * formulas.length)];
+        const pos = pickPosition();
+        const el = document.createElement("span");
+        el.className = "fv-item";
+        el.style.left = `${pos.x}%`;
+        el.style.top = `${pos.y}%`;
+        el.style.fontSize = `${f.size + (Math.random() * 4 - 2)}px`;
+
+        const peakOp = (0.1 + Math.random() * 0.08).toFixed(2);
+        const dur = (6 + Math.random() * 4.5).toFixed(1);
+        const rot = (Math.random() * 14 - 7).toFixed(1);
+        const dx = (Math.random() * 20 - 10).toFixed(0);
+        const dy = (Math.random() * 16 - 12).toFixed(0);
+
+        el.style.setProperty("--peak-op", peakOp);
+        el.style.setProperty("--dur", `${dur}s`);
+        el.style.setProperty("--rot", `${rot}deg`);
+        el.style.setProperty("--dx", `${dx}px`);
+        el.style.setProperty("--dy", `${dy}px`);
+
+        if (f.rule) {
+          const ruleEl = document.createElement("span");
+          ruleEl.className = "fv-rule";
+          const top = document.createElement("span");
+          top.className = "fv-rule-top";
+          top.textContent = f.rule[0];
+          const bottom = document.createElement("span");
+          bottom.className = "fv-rule-bottom";
+          bottom.textContent = f.rule[1];
+          ruleEl.appendChild(top);
+          ruleEl.appendChild(bottom);
+          el.appendChild(ruleEl);
+        } else {
+          el.textContent = f.text;
+        }
+
+        el.addEventListener("animationend", () => el.remove());
+        fvBg.appendChild(el);
+      }
+
+      function scheduleNext() {
+        const delay = 900 + Math.random() * 1100;
+        fvTimer = setTimeout(() => {
+          spawnSymbol();
+          scheduleNext();
+        }, delay);
+      }
+
+      const fvObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              if (!fvTimer) scheduleNext();
+            } else if (fvTimer) {
+              clearTimeout(fvTimer);
+              fvTimer = null;
+            }
+          }
+        },
+        { threshold: 0.05 }
+      );
+      if (aboutSection) fvObserver.observe(aboutSection);
+    }
+  </script>
 </body>
 </html>
